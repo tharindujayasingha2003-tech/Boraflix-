@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Boraflix 🩷 | K-Drama DreamLand</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Cute+Font&family=Nanum+Pen+Script&family=KyivType+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+/* ── VARIABLES & THEMES ── */
+:root {
+  --bg: #fff0f5;
+  --surface: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.88);
+  --text: #5e3a4e;
+  --accent: #ff69b4;
+  --accent-soft: #ffe4f0;
+  --border: #ffd1e8;
+  --shadow: 0 10px 25px -5px rgba(255, 105, 180, 0.22);
+  --cursor-sparkle: #ff69b4;
+}
+
+[data-theme="dark"] {
+  --bg: #2d1b36;
+  --surface: #3d254a;
+  --surface-glass: rgba(61, 37, 74, 0.88);
+  --text: #ffeef6;
+  --accent: #e084b4;
+  --accent-soft: #54325c;
+  --border: #5e3b66;
+  --shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.45);
+  --cursor-sparkle: #e084b4;
+}
+
+* { box-sizing: border-box; margin:0; padding:0; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Poppins", "Cute Font", "KyivType Sans", system-ui, -apple-system, sans-serif;
+  transition: background 0.5s ease, color 0.5s ease;
+  overflow-x: hidden;
+  position: relative;
+  min-height: 100vh;
+  cursor: default;
+}
+
+/* Link Resets for Cards */
+a.card, .slide-card a {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 10px; }
+
+/* Loader */
+#loader {
+  position: fixed; inset: 0; background: var(--bg); z-index: 9999;
+  display: flex; justify-content: center; align-items: center;
+  flex-direction: column; transition: opacity 0.6s ease;
+}
+.cupcake { font-size: 60px; animation: bounce 1s infinite alternate; }
+@keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-20px); } }
+
+/* Sparkle & Snowflake */
+.sparkle {
+  position: absolute; pointer-events: none;
+  background: var(--cursor-sparkle); border-radius: 50%;
+  animation: fadeOut 1s forwards; z-index: 9999;
+  box-shadow: 0 0 10px var(--cursor-sparkle);
+}
+@keyframes fadeOut { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(0); } }
+
+.snowflake {
+  position: fixed; top: -10vh; pointer-events: none; user-select: none; z-index: 10;
+  color: rgba(255, 182, 193, 0.9); font-size: 1.2rem;
+  text-shadow: 0 0 8px rgba(255, 105, 180, 0.7);
+  animation: fall linear forwards;
+}
+.snowflake:nth-child(odd)  { animation-duration: 14s; }
+.snowflake:nth-child(even) { animation-duration: 18s; }
+.snowflake:nth-child(3n)   { animation-duration: 22s; font-size: 1.5rem; opacity: 0.7; }
+.snowflake:nth-child(4n)   { animation-duration: 26s; font-size: 0.95rem; }
+@keyframes fall { to { transform: translateY(110vh) rotate(1080deg); opacity: 0; } }
+
+/* Layout */
+header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 15px 20px; background: var(--surface-glass); backdrop-filter: blur(12px);
+  position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--border);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+}
+.site-brand { 
+  display: flex; align-items: center; gap: 8px; 
+  font-size: 26px; font-weight: 700; color: var(--accent); 
+  font-family: "Cute Font", "Nanum Pen Script", cursive;
+}
+.menu-btn { font-size: 22px; cursor: pointer; color: var(--text); transition: .2s; }
+.menu-btn:hover { transform: rotate(90deg); color: var(--accent); }
+
+.theme-toggle {
+  background: var(--accent-soft); border: none; font-size: 18px;
+  padding: 8px; border-radius: 50%; cursor: pointer; color: var(--accent);
+  transition: .3s;
+}
+.theme-toggle:hover { transform: scale(1.1); }
+
+.sidebar { 
+  position: fixed; left: -280px; top: 0; width: 280px; height: 100%;
+  background: var(--surface); padding: 30px; transition: 0.4s cubic-bezier(0.68,-0.55,0.27,1.55);
+  z-index: 200; box-shadow: 10px 0 30px rgba(0,0,0,0.1); 
+}
+.sidebar.active { left: 0; }
+.sidebar-header { display: flex; justify-content: space-between; margin-bottom: 30px; color: var(--accent); font-size: 24px; font-family: "Cute Font", cursive;}
+.sidebar a { text-decoration: none; color: var(--text); display: block; padding: 12px 15px; margin: 8px 0; border-radius: 15px; transition: .2s; font-weight: 600; }
+.sidebar a:hover { background: var(--accent-soft); color: var(--accent); transform: translateX(5px); }
+
+.slider-container {
+  margin: 20px 0;
+  overflow: hidden;
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+}
+
+.slider-track {
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.slider-track::-webkit-scrollbar { display: none; }
+
+.slide-card {
+  flex: 0 0 100%;
+  min-width: 100%;
+  aspect-ratio: 16/9;
+  position: relative;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  overflow: hidden;
+}
+
+.slide-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s ease;
+}
+
+.slide-card:hover img {
+  transform: scale(1.08);
+}
+
+.slide-gradient { 
+  position: absolute; inset: 0; 
+  background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); 
+  pointer-events: none;
+}
+
+.slide-content { 
+  position: absolute; bottom: 20px; left: 20px; color: #fff; 
+  text-shadow: 0 2px 4px rgba(0,0,0,0.5); 
+}
+.slide-content h2 { margin: 0; font-size: 24px; font-family: "Cute Font", "Nanum Pen Script", cursive; }
+
+.search-container { padding: 0 20px; margin-bottom: 10px; }
+.search-box { 
+  background: var(--surface); border: 2px solid var(--border); 
+  padding: 12px 20px; border-radius: 30px; display: flex; align-items: center; 
+  box-shadow: 0 4px 10px rgba(0,0,0,0.02); transition: .3s; 
+}
+.search-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.search-box input { border: none; background: transparent; flex: 1; outline: none; font-size: 16px; color: var(--text); }
+.search-box i { color: var(--accent); }
+
+.tabs { display: flex; justify-content: center; gap: 15px; margin: 10px 0 25px; }
+.tab-btn { border: none; background: var(--surface); color: var(--text); padding: 10px 24px; border-radius: 30px; cursor: pointer; font-weight: 600; box-shadow: 0 4px 10px rgba(0,0,0,0.05); transition: .3s; }
+.tab-btn.active { background: var(--accent); color: #fff; box-shadow: 0 5px 15px rgba(255,105,180,0.4); }
+
+.section-title { padding: 0 20px; margin: 35px 0 15px; font-size: 22px; display: flex; align-items: center; gap: 8px; font-family: "Cute Font", "Nanum Pen Script", cursive; }
+.section-title span { color: var(--accent); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 15px; padding: 0 20px 10px; }
+
+/* Styles for .card (now an anchor tag) */
+.card { 
+  position: relative; background: var(--surface); border-radius: 18px; overflow: hidden; 
+  cursor: pointer; transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1); 
+  box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+  display: block; /* Ensure it behaves like a block */
+  color: inherit;
+}
+.card:hover { transform: scale(1.05) translateY(-5px); z-index: 10; box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+.card-poster { width: 100%; aspect-ratio: 2/3; position: relative; overflow: hidden; }
+.card-poster img { width: 100%; height: 100%; object-fit: cover; transition: .5s; }
+.card:hover .card-poster img { transform: scale(1.1); filter: brightness(0.7); }
+
+.ep-badge { position: absolute; top: 8px; left: 8px; background: var(--accent); color: white; padding: 4px 8px; border-radius: 12px; font-size: 10px; font-weight: bold; z-index: 3; }
+.imdb-rating { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.6); color: #ffd700; padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; z-index: 3; display: flex; align-items: center; gap: 4px; }
+.sticker { position: absolute; top: -10px; right: -10px; font-size: 24px; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.2)); z-index: 2; transform: rotate(15deg); }
+.card-info { 
+  position: absolute; bottom: 0; left: 0; width: 100%; padding: 15px; color: #fff; 
+  background: linear-gradient(to top, rgba(0,0,0,0.9), transparent); 
+  transform: translateY(100%); transition: .3s; 
+}
+.card:hover .card-info { transform: translateY(0); }
+.card-title { font-weight: 700; font-size: 15px; line-height: 1.2; font-family: "Cute Font", "Nanum Pen Script", cursive; }
+.card-meta { font-size: 11px; opacity: 0.9; }
+
+.float-badge { 
+  position: fixed; bottom: 25px; right: 25px; background: var(--surface); color: var(--accent); 
+  width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; 
+  box-shadow: 0 8px 25px rgba(255,105,180,0.3); animation: float 3s ease-in-out infinite; 
+  z-index: 500; border: 2px solid var(--accent); 
+}
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+.heart-particle { position: fixed; animation: heartFloat 2s forwards; z-index: 1000; font-size: 20px; }
+@keyframes heartFloat { 0%{ opacity: 1; transform: translateY(0) rotate(0deg); } 100%{ opacity: 0; transform: translateY(-100px) rotate(45deg); } }
+
+footer { text-align: center; padding: 40px 20px 80px; color: var(--text); opacity: 0.7; font-size: 14px; }
+footer i { margin: 0 10px; font-size: 18px; color: var(--accent); cursor: pointer; transition: .3s; }
+footer i:hover { transform: scale(1.2); }
+
+/* Info Box */
+.info-box {
+  margin: 15px 20px 25px;
+  padding: 20px;
+  background: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  border-radius: 24px;
+  border: 2px dashed var(--accent);
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+.info-box::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--accent);
+  color: white;
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: "Cute Font", cursive;
+  white-space: nowrap;
+}
+.info-box h3 {
+  text-align: center;
+  margin: 10px 0 15px;
+  font-family: "Cute Font", "Nanum Pen Script", cursive;
+  color: var(--accent);
+  font-size: 22px;
+}
+.info-box ul {
+  list-style: none;
+  padding: 0;
+}
+.info-box li {
+  background: var(--accent-soft);
+  margin: 10px 0;
+  padding: 12px 16px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  transition: .3s;
+}
+.info-box li:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(255,105,180,0.2);
+}
+.info-box li i { font-size: 22px; color: var(--accent); }
+.info-box .tip {
+  font-style: italic;
+  text-align: center;
+  margin-top: 20px;
+  opacity: 0.9;
+  font-size: 14px;
+}
+
+/* NEW BUTTON STYLE */
+.view-all-container {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 20px;
+  margin-bottom: 25px;
+}
+
+.view-all-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  color: var(--accent);
+  border: 1px solid var(--border);
+  padding: 8px 18px;
+  border-radius: 20px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  transition: all 0.3s ease;
+  font-family: "Poppins", sans-serif;
+}
+
+.view-all-btn:hover {
+  background: var(--accent);
+  color: white;
+  transform: translateX(5px);
+  box-shadow: 0 5px 15px rgba(255,105,180,0.3);
+}
+</style>
+</head>
+<body>
+
+<div id="loader"><div class="cupcake">🧁</div><p style="margin-top:10px;color:var(--accent);font-weight:600">Welcome to Your DreamLand...</p></div>
+
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <span>Boraflix 🩷</span>
+    <i class="fas fa-times" onclick="toggleMenu()" style="cursor:pointer;font-size:20px"></i>
+  </div>
+  <a href="categories/romance.html"><i class="fas fa-heart" style="width:25px"></i> Romance</a>
+  <a href="#historical"><i class="fas fa-landmark" style="width:25px"></i> Historical</a>
+  <a href="#timetravel"><i class="fas fa-hourglass-half" style="width:25px"></i> Time Travel</a>
+  <a href="#thriller"><i class="fas fa-mask" style="width:25px"></i> Thriller</a>
+  <a href="#school"><i class="fas fa-school" style="width:25px"></i> School</a>
+  <a href="#fantasy"><i class="fas fa-magic" style="width:25px"></i> Fantasy</a>
+  <a href="#kpop"><i class="fas fa-music" style="width:25px"></i> K-Pop / BTS</a>
+  <hr style="border:0; border-top:1px solid var(--border); margin:20px 0;">
+  <a href="#">My List 🧸</a>
+  <a href="#">Settings ⚙️</a>
+</div>
+
+<header>
+  <i class="fas fa-bars menu-btn" onclick="toggleMenu()"></i>
+  <div class="site-brand">Boraflix 🩷</div>
+  <button class="theme-toggle" onclick="toggleTheme()">
+    <i class="fas fa-moon" id="themeIcon"></i>
+  </button>
+</header>
+
+<div id="snow-container"></div>
+
+<div class="slider-container">
+  <div class="slider-track" id="sliderTrack">
+    
+    <div class="slide-card">
+      <a href="pages/tmbt.html">
+        <img src="https://i.imghippo.com/files/nwWC6852cY.jpg" alt="To My Beloved Thief">
+        <div class="slide-gradient"></div>
+        <div class="slide-content">
+          <span style="background:var(--accent);padding:4px 8px;border-radius:6px;font-size:10px;font-weight:bold;margin-bottom:5px;display:inline-block">#1 TRENDING</span>
+          <h2>To My Beloved Thief</h2>
+          <p>🩷 Romance ⛩️  Historical  💕 Ongoing</p>
+        </div>
+      </a>
+    </div>
+    <div class="slide-card">
+      <a href="https://boraflix-dreamland.blogspot.com/p/i-dol-l.html">
+        <img src="https://i.imghippo.com/files/hiLX8760AI.jpg" alt="I dol l">
+        <div class="slide-gradient"></div>
+        <div class="slide-content">
+          <h2>I dol l</h2>
+          <p>💜 Fan 👻 Mistrey  🔥 Ongoing</p>
+        </div>
+      </a>
+    </div>
+    <div class="slide-card">
+      <a href="https://boraflix-dreamland.blogspot.com/p/can-this-love-be-translated.html">
+        <img src="https://i.imghippo.com/files/eJdu2568b.jpg" alt="Can This Love Be Translated">
+        <div class="slide-gradient"></div>
+        <div class="slide-content">
+           <span style="background:var(--accent);padding:4px 8px;border-radius:6px;font-size:10px;font-weight:bold;margin-bottom:5px;display:inline-block">New Release</span>
+          <h2>Can This Love Be Translated</h2>
+          <p> 🩷 Rom-Com 🔥 New </p>
+        </div>
+      </a>
+    </div>
+
+    <div class="slide-card">
+      <a href="https://boraflix-dreamland.blogspot.com/p/head-over-heels.html">
+        <img src="https://i.imghippo.com/files/cmGQ1293JD.jpg" alt="Head Over Heels">
+        <div class="slide-gradient"></div>
+        <div class="slide-content">
+             <span style="background:var(--accent);padding:4px 8px;border-radius:6px;font-size:10px;font-weight:bold;margin-bottom:5px;display:inline-block">Popular</span>
+          <h2>Head Over Heels</h2>
+          <p>🍀 Fantasy </p>
+        </div>
+      </a>
+    </div>
+
+    <div class="slide-card">
+      <a href="https://boraflix-dreamland.blogspot.com/p/are-you-sure.html">
+        <img src="https://i.imghippo.com/files/eQEH4509Vo.jpg" alt="Are You Sure">
+        <div class="slide-gradient"></div>
+        <div class="slide-content">
+            <span style="background:var(--accent);padding:4px 8px;border-radius:6px;font-size:10px;font-weight:bold;margin-bottom:5px;display:inline-block">Army's Pick 💜</span>
+          <h2>Are You Sure</h2>
+          <p>🌟 Adventure 💜 Funny </p>
+        </div>
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<div class="search-container">
+  <div class="search-box">
+    <i class="fas fa-search"></i>
+    <input type="text" placeholder="Search Your Favourite dramas ..." onkeyup="checkInput(this)">
+  </div>
+</div>
+
+<div class="info-box">
+  <h3>🩷 මේ සතියේ කාලසටහන 🩷</h3>
+  <ul>
+    <li><i class="fas fa-gavel"></i> <strong>The Judge Returns</strong> — Ji Sung time-travels to fix past injustices! (Legal + Fantasy)</li>
+    <li><i class="fas fa-globe"></i> <strong>Can This Love Be Translated?</strong> — Kim Seon Ho × Go Youn Jung rom-com on Netflix! (Romance + Hallyu star vibes)</li>
+    <li><i class="fas fa-paw"></i> <strong>No Tail to Tell</strong> — Cute gumiho (nine-tailed fox) fantasy rom-com with Kim Hye Yoon</li>
+    <li><i class="fas fa-user-secret"></i> <strong>Undercover Miss Hong</strong> — Park Shin-hye goes undercover (coming mid-January!)</li>
+  </ul>
+  <p class="tip">🩵 වැදගත් : ඔයාලා Search bar එක use කරනකොට පෙන්නන්නේ , Home page එකේ Dramas විතරයි ( අපි තවම පටන්ගත්තා විතරනේ ) 🩵</p>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('all', this)">All</button>
+  <button class="tab-btn" onclick="switchTab('popular', this)">Popular 🔥</button>
+  <button class="tab-btn" onclick="switchTab('new', this)"> Ongoing 🌸</button>
+</div>
+
+<div class="section-title" id="romance">
+  <i class="fas fa-heart" style="color:var(--accent)"></i> Romance | Rom-Com
+</div>
+<div class="grid">
+  <a href="pages/tmbt.html" class="card drama-item" data-category="popular romance new">
+    <div class="sticker">💕</div>
+    <div class="card-poster">
+      <span class="ep-badge">16 EP</span>
+      <span class="imdb-rating">★ 8.3</span>
+      <img src="https://i.imghippo.com/files/Gpz1375HI.jpg" alt="To My Beloved Thief">
+      <div class="card-info"><div class="card-title">To My Beloved Thief</div><div class="card-meta"><span>2026</span></div></div>
+    </div>
+  </a>
+  <a href="https://boraflix-dreamland.blogspot.com/p/can-this-love-be-translated.html" class="card drama-item" data-category="popular romance new">
+    <div class="sticker">🌸</div>
+    <div class="card-poster">
+      <span class="ep-badge">12 EP</span>
+      <span class="imdb-rating">★ not yet</span>
+      <img src="https://i.imghippo.com/files/sLI2807sGM.jpg" alt="Can This Love Be Translated">
+      <div class="card-info"><div class="card-title">Can This Love Be  Translated</div><div class="card-meta"><span>2026</span></div></div>
+    </div>
+  </a>
+</div>
+<div class="view-all-container">
+  <a href="categories/romance.html" class="view-all-btn">View Full Romance List <i class="fas fa-arrow-right"></i></a>
+</div>
+
+
+<div class="section-title" id="historical">
+  <i class="fas fa-moon" style="color:var(--accent)"></i>Historical 
+</div>
+<div class="grid">
+  <a href="pages/tmbt.html" class="card drama-item" data-category="popular historical new">
+    <div class="sticker">💕</div>
+    <div class="card-poster">
+      <span class="ep-badge">16 EP</span>
+      <span class="imdb-rating">★ 8.3</span>
+      <img src="https://i.imghippo.com/files/Gpz1375HI.jpg" alt="To My Beloved Thief">
+      <div class="card-info"><div class="card-title">To My Beloved Thief</div><div class="card-meta"><span>2026</span></div></div>
+    </div>
+  </a>
+  <a href="https://boraflix-dreamland.blogspot.com/p/moon-rivers.html" class="card drama-item" data-category="historical">
+    <div class="sticker">🌸</div>
+    <div class="card-poster">
+      <span class="ep-badge">14 EP</span>
+      <span class="imdb-rating">★ 7.6</span>
+      <img src="https://cdn.imgchest.com/files/ccd5962c9967.jpg" alt="Moon River">
+      <div class="card-info"><div class="card-title">Moon River</div><div class="card-meta"><span>2025</span></div></div>
+    </div>
+  </a>
+</div>
+<div class="view-all-container">
+  <a href="#" class="view-all-btn">View Full Historical List <i class="fas fa-arrow-right"></i></a>
+</div>
+
+<div class="section-title" id="timetravel">
+  <i class="fas fa-history" style="color:var(--accent)"></i> Time Travel
+</div>
+<div class="grid">
+  <a href="#" class="card drama-item" data-category="popular timetravel new">
+    <div class="sticker">⏳</div>
+    <div class="card-poster">
+      <span class="ep-badge">16 EP</span>
+      <span class="imdb-rating">★ 8.6</span>
+      <img src="https://i.imghippo.com/files/HIOf5096ds.jpg" alt="The Judge Returns">
+      <div class="card-info"><div class="card-title">Lovely Runner</div><div class="card-meta"><span>2024</span></div></div>
+    </div>
+  </a>
+  
+</div>
+<div class="view-all-container">
+  <a href="#" class="view-all-btn">View Full Time Travel List <i class="fas fa-arrow-right"></i></a>
+</div>
+
+
+<div class="section-title" id="thriller">
+  <i class="fas fa-ghost" style="color:#c71585"></i> Action | Thriller | Mystery 
+</div>
+<div class="grid">
+  <a href="https://boraflix-dreamland.blogspot.com/p/i-dol-l.html" class="card drama-item" data-category="thriller new">
+    <div class="sticker">👻</div>
+    <div class="card-poster">
+      <span class="ep-badge">12 EP</span>
+      <span class="imdb-rating">★ 7.6</span>
+      <img src="https://i.imghippo.com/files/UNB1085QJQ.jpg" alt="I dol l">
+      <div class="card-info"><div class="card-title">I dol l</div><div class="card-meta"><span>2026</span></div></div>
+    </div>
+  </a>
+  <a href="https://boraflix-dreamland.blogspot.com/p/study-group.html" class="card drama-item" data-category="popular thriller ">
+    <div class="sticker">🔥</div>
+    <div class="card-poster">
+      <span class="ep-badge">10 EP</span>
+      <span class="imdb-rating">★ 8.2</span>
+      <img src="https://cdn.imgchest.com/files/dc4d74214cab.jpg" alt="Study Group">
+      <div class="card-info"><div class="card-title">Study Group</div><div class="card-meta"><span>2025</span></div></div>
+    </div>
+  </a>
+</div>
+<div class="view-all-container">
+  <a href="#" class="view-all-btn">View Full Thriller List <i class="fas fa-arrow-right"></i></a>
+</div>
+
+
+<div class="section-title" id="school">
+  <i class="fas fa-school" style="color:#ff8c00"></i> School | Youth
+</div>
+<div class="grid">
+  <a href="https://boraflix-dreamland.blogspot.com/p/twenty-five-twenty-one.html" class="card drama-item" data-category="school popular">
+    <div class="sticker">📚</div>
+    <div class="card-poster">
+      <span class="ep-badge">16 EP</span>
+      <span class="imdb-rating">★ 8.6</span>
+      <img src="https://cdn.imgchest.com/files/8f5539f8e2a0.jpg" alt="Twenty Five Twenty One">
+      <div class="card-info"><div class="card-title">Twenty Five Twenty One</div><div class="card-meta"><span>2024</span></div></div>
+    </div>
+  </a>
+  <a href="https://boraflix-dreamland.blogspot.com/p/when-i-flt-towards-you.html" class="card drama-item" data-category="school">
+    <div class="sticker">🎒</div>
+    <div class="card-poster">
+      <span class="ep-badge">24 EP</span>
+      <span class="imdb-rating">★ 8.5</span>
+      <img src="https://cdn.imgchest.com/files/0eb8de14291f.jpg" alt="When I Fly Towards You">
+      <div class="card-info"><div class="card-title">When I Fly Towards You</div><div class="card-meta"><span>2024</span></div></div>
+    </div>
+  </a>
+</div>
+<div class="view-all-container">
+  <a href="#" class="view-all-btn">View Full School List <i class="fas fa-arrow-right"></i></a>
+</div>
+
+
+<div class="section-title" id="fantasy">
+  <i class="fas fa-magic" style="color:#9932cc"></i> Fantasy
+</div>
+<div class="grid">
+  <a href="https://boraflix-dreamland.blogspot.com/p/no-tail-to-tell.html" class="card drama-item" data-category="fantasy new">
+    <div class="sticker">✨</div>
+    <div class="card-poster">
+      <span class="ep-badge">12 EP</span>
+      <span class="imdb-rating">★ not yet</span>
+      <img src="https://cdn.imgchest.com/files/aa9da759ce99.jpg" alt="No Tail To Tell">
+      <div class="card-info"><div class="card-title">No Tail To Tell</div><div class="card-meta"><span>2026</span></div></div>
+    </div>
+  </a>
+  <a href="https://boraflix-dreamland.blogspot.com/p/head-over-heels.html" class="card drama-item" data-category="fantasy ">
+    <div class="sticker">🪄</div>
+    <div class="card-poster">
+      <span class="ep-badge">12 EP</span>
+      <span class="imdb-rating">★ 7.4</span>
+      <img src="https://cdn.imgchest.com/files/8451cb7912ea.jpg" alt="Head Over Heels">
+      <div class="card-info"><div class="card-title">Head Over Heels</div><div class="card-meta"><span>2025</span></div></div>
+    </div>
+  </a>
+</div>
+<div class="view-all-container">
+  <a href="#" class="view-all-btn">View Full Fantasy List <i class="fas fa-arrow-right"></i></a>
+</div>
+
+
+<div class="section-title" id="kpop">
+  <i class="fas fa-music" style="color:#ff1493"></i> BTS | K-Pop 
+</div>
+<div class="grid">
+  <a href="https://boraflix-dreamland.blogspot.com/p/are-you-sure.html" class="card drama-item" data-category="kpop popular">
+    <div class="sticker">💜</div>
+    <div class="card-poster">
+      <span class="ep-badge">08 EP</span>
+      <span class="imdb-rating">★ 8.8</span>
+      <img src="https://cdn.imgchest.com/files/c655b627759b.jpg" alt="Are You Sure">
+      <div class="card-info"><div class="card-title">Are You Sure</div><div class="card-meta"><span>2025</span></div></div>
+    </div>
+  </a>
+  <a href="https://boraflix-dreamland.blogspot.com/p/jungkook-i-am-still.html" class="card drama-item" data-category="kpop">
+    <div class="sticker">🌟</div>
+    <div class="card-poster">
+      <span class="ep-badge">03 EP</span>
+      <span class="imdb-rating">★ 8.2</span>
+      <img src="https://cdn.imgchest.com/files/4b1b5ae1b401.jpg" alt="Jungkook : I am Still">
+      <div class="card-info"><div class="card-title">Jungkook : I am Still</div><div class="card-meta"><span>2024</span></div></div>
+    </div>
+  </a>
+</div>
+<div class="view-all-container">
+  <a href="#" class="view-all-btn">View Full K-Pop List <i class="fas fa-arrow-right"></i></a>
+</div>
+
+<div class="float-badge" onclick="showNotif()">
+  <i class="fas fa-bell"></i>
+  <div class="badge-count">5</div>
+</div>
+
+<footer>
+  <p>© 2026 Boraflix 🩷<br>Made with Love 💕</p>
+  <div style="margin-top:10px">
+    <i class="fab fa-facebook"></i>
+    <i class="fab fa-whatsapp"></i>
+    <i class="fab fa-telegram"></i>
+  </div>
+</footer>
+
+<script>
+// Snowflakes
+function createSnowflake() {
+  const snow = document.createElement("div");
+  snow.className = "snowflake";
+  snow.innerHTML = Math.random() > 0.65 ? "❄︎" : (Math.random() > 0.5 ? "♡" : "💗");
+  snow.style.left = Math.random() * 100 + "vw";
+  snow.style.opacity = Math.random() * 0.5 + 0.45;
+  snow.style.animationDuration = (Math.random() * 12 + 12) + "s";
+  snow.style.animationDelay = Math.random() * 6 + "s";
+  document.getElementById("snow-container").appendChild(snow);
+  setTimeout(() => snow.remove(), 30000);
+}
+setInterval(createSnowflake, 420);
+for(let i = 0; i < 15; i++) setTimeout(createSnowflake, i * 300);
+
+// Loader
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').style.opacity = '0';
+    setTimeout(() => { document.getElementById('loader').style.display = 'none'; }, 600);
+  }, 1500);
+});
+
+// Theme Toggle
+function toggleTheme() {
+  const html = document.documentElement;
+  const icon = document.getElementById('themeIcon');
+  if (html.getAttribute('data-theme') === 'light' || !html.getAttribute('data-theme')) {
+    html.setAttribute('data-theme', 'dark');
+    icon.classList.replace('fa-moon', 'fa-sun');
+  } else {
+    html.setAttribute('data-theme', 'light');
+    icon.classList.replace('fa-sun', 'fa-moon');
+  }
+}
+
+// Sidebar Menu
+function toggleMenu() { 
+  document.getElementById('sidebar').classList.toggle('active');
+  document.getElementById('overlay').classList.toggle('active');
+}
+
+// Tabs
+function switchTab(type, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.drama-item').forEach(card => {
+    card.style.display = (type === 'all' || card.dataset.category.includes(type)) ? 'block' : 'none';
+  });
+}
+
+// Sparkle cursor (desktop only)
+let isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+if(!isMobile) {
+  document.addEventListener('mousemove', function(e) {
+    let sparkle = document.createElement('div');
+    sparkle.classList.add('sparkle');
+    let size = Math.random() * 4 + 5;
+    sparkle.style.width = sparkle.style.height = size + 'px';
+    sparkle.style.left = e.pageX + 'px';
+    sparkle.style.top = e.pageY + 'px';
+    document.body.appendChild(sparkle);
+    setTimeout(() => sparkle.remove(), 1000);
+  });
+}
+
+// Search filter
+function checkInput(input) {
+  const val = input.value.toLowerCase().trim();
+  document.querySelectorAll('.drama-item').forEach(card => {
+    const title = card.querySelector('.card-title').innerText.toLowerCase();
+    card.style.display = title.includes(val) ? 'block' : 'none';
+  });
+  if (val.includes('bts') || val.includes('army') || val.includes('purple')) {
+    for(let i=0; i<18; i++){
+      setTimeout(() => {
+        let h = document.createElement("div");
+        h.className = "heart-particle";
+        h.innerHTML = "💜";
+        h.style.left = Math.random() * 100 + "%";
+        h.style.top = (Math.random() * 40 + 60) + "%";
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 2500);
+      }, i * 90);
+    }
+  }
+}
+
+// Notification
+function showNotif() {
+  alert("🔔 New episodes are waiting for you~! 💕");
+}
+
+// Auto-play slider
+const track = document.getElementById('sliderTrack');
+let currentIndex = 0;
+const slideDuration = 5000;
+
+function nextSlide() {
+  const slides = document.querySelectorAll('.slide-card');
+  currentIndex++;
+  if (currentIndex >= slides.length) {
+    track.scrollTo({ left: 0, behavior: 'smooth' });
+    currentIndex = 0;
+  } else {
+    track.scrollTo({ 
+      left: currentIndex * track.clientWidth, 
+      behavior: 'smooth' 
+    });
+  }
+}
+
+let autoPlayInterval = setInterval(nextSlide, slideDuration);
+
+track.addEventListener('mouseenter', () => clearInterval(autoPlayInterval));
+track.addEventListener('mouseleave', () => autoPlayInterval = setInterval(nextSlide, slideDuration));
+track.addEventListener('touchstart', () => clearInterval(autoPlayInterval));
+track.addEventListener('touchend', () => autoPlayInterval = setInterval(nextSlide, slideDuration));
+</script>
+
+</body>
+</html>
